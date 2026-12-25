@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Docs
 
+- README e config: chiarito che il pacchetto non registra le route `/spid/login/*`; gli URL predefiniti dei provider SPID sono segnaposto e vanno implementati o sovrascritti (config o prop `providers`) per evitare 404.
 - README: documentata la restrizione same-origin dello sprite SVG esterno quando `ASSET_URL` punta a un CDN, con le possibili mitigazioni (stesso origin o SVG incorporati manualmente).
 
 ## [1.0.0] - 2026-10-22

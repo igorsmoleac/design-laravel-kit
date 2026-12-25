@@ -416,7 +416,7 @@ For strict AgID compliance on production PA sites:
 
 #### SPID dropdown
 
-> **Warning**: the default provider URLs in `config('design-laravel-kit.spid.providers')` are placeholders and return 404 until you replace them with your application's real routes.
+> **Warning**: the package does **not register** the `/spid/login/*` routes. The default provider URLs in `config('design-laravel-kit.spid.providers')` are placeholders: without implementing the routes in your application or overriding the list (in the config or via the `providers` prop of the component) the links return 404.
 
 When `dropdown` is enabled and `providers` is empty, the component uses `config('design-laravel-kit.spid.providers')`. Replace the list and adapt its URLs to your application's SPID routes as needed:
 

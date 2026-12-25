@@ -416,7 +416,7 @@ Per una conformità AgID rigorosa su siti PA in produzione:
 
 #### Dropdown SPID
 
-> **Attenzione**: gli URL dei provider predefiniti in `config('design-laravel-kit.spid.providers')` sono segnaposto e restituiscono 404 finché non li si sostituisce con le route reali dell'applicazione.
+> **Attenzione**: il pacchetto **non registra** le route `/spid/login/*`. Gli URL dei provider predefiniti in `config('design-laravel-kit.spid.providers')` sono segnaposto: senza un'implementazione delle route nell'applicazione o una sostituzione dell'elenco (nel config o tramite il prop `providers` del componente) i link restituiscono 404.
 
 Con `dropdown` attivo e `providers` vuoto, viene usato `config('design-laravel-kit.spid.providers')`. È possibile sostituire l'elenco e adattare gli URL alle route SPID dell'applicazione:
 
