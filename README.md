@@ -424,7 +424,7 @@ Con `dropdown` attivo e `providers` vuoto, viene usato `config('design-laravel-k
 
 ### Note sugli ID
 
-I componenti generano ID HTML univoci tramite `spl_object_id()`. Gli ID sono **stabili all'interno di un singolo render** ma **non tra richieste diverse**. Se il rendering di un componente viene cachato separatamente (es. `Cache::remember`), possono verificarsi collisioni di ID. In questo caso passare un ID esplicito via attributo `id="..."`. Con il morphing DOM di Livewire, passare un ID esplicito se i riferimenti ARIA devono restare stabili tra i render.
+I componenti generano ID HTML univoci tramite un contatore monotonico condiviso nel processo. Gli ID sono **stabili all'interno di un singolo render** ma **non tra richieste diverse**. Se il rendering di un componente viene cachato separatamente (es. `Cache::remember`), possono verificarsi collisioni di ID tra processi o richieste differenti. In questo caso passare un ID esplicito via attributo `id="..."`. Con il morphing DOM di Livewire, passare un ID esplicito se i riferimenti ARIA devono restare stabili tra i render.
 
 ### Modal
 

@@ -424,7 +424,7 @@ When `dropdown` is enabled and `providers` is empty, the component uses `config(
 
 ### ID notes
 
-Components generate unique HTML IDs via `spl_object_id()`. IDs are **stable within a single render** but **not across requests**. If a component's HTML is cached separately (e.g. `Cache::remember`), ID collisions may occur. In that case, pass an explicit `id="..."` attribute. With Livewire DOM morphing, pass an explicit ID if ARIA references must remain stable across renders.
+Components generate unique HTML IDs via a monotonic counter shared within the process. IDs are **stable within a single render** but **not across requests**. If a component's HTML is cached separately (e.g. `Cache::remember`), ID collisions may occur across different processes or requests. In that case, pass an explicit `id="..."` attribute. With Livewire DOM morphing, pass an explicit ID if ARIA references must remain stable across renders.
 
 ### Modal
 
