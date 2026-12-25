@@ -3,6 +3,7 @@
 namespace IgorSmoleac\DesignLaravelKit;
 
 use Composer\InstalledVersions;
+use IgorSmoleac\DesignLaravelKit\Commands\DoctorCommand;
 use IgorSmoleac\DesignLaravelKit\Commands\InstallCommand;
 use IgorSmoleac\DesignLaravelKit\Commands\PublishAssetsCommand;
 use IgorSmoleac\DesignLaravelKit\DTO\ConfigValidator;
@@ -77,6 +78,7 @@ class DesignLaravelKitServiceProvider extends ServiceProvider
         $this->commands([
             PublishAssetsCommand::class,
             InstallCommand::class,
+            DoctorCommand::class,
         ]);
     }
 

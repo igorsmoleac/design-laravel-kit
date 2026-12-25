@@ -69,7 +69,15 @@ Per aggiornare il pacchetto, eseguire `composer update igorsmoleac/design-larave
 php artisan design-laravel-kit:publish-assets --force
 ```
 
-L'opzione `--force` sovrascrive gli asset già pubblicati.
+L'opzione `--force` sovrascrive gli asset già pubblicati. In alternativa, `php artisan design-laravel-kit:install --force` riesegue la pubblicazione iniziale forzando la sovrascrittura degli asset.
+
+Per diagnosticare asset mancanti o non aggiornati dopo un aggiornamento Composer:
+
+```bash
+php artisan design-laravel-kit:doctor
+```
+
+Il comando confronta gli hash SHA-256 dei file pubblicati con `resources/dist`; in caso di differenze termina con errore e suggerisce `php artisan design-laravel-kit:publish-assets --force`.
 
 ## Configurazione
 
