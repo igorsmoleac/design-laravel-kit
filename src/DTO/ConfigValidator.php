@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
+use RuntimeException;
 
 final class ConfigValidator
 {
@@ -207,6 +208,54 @@ final class ConfigValidator
         }
 
         return $nonce;
+    }
+
+    /**
+     * Validates the configured assets_path before it is used to publish or
+     * reference package assets: it must be a relative path under "vendor/",
+     * "assets/" or "build/" with a package subdirectory.
+     */
+    public static function assertSafeAssetsPath(?string $assetsPath): void
+    {
+        if ($assetsPath === null || $assetsPath === '') {
+            self::refuseUnsafeAssetsPath((string) $assetsPath, 'is empty');
+        }
+
+        if (
+            str_starts_with($assetsPath, '/')
+            || str_starts_with($assetsPath, '\\')
+            || preg_match('/^[A-Za-z]:/', $assetsPath) === 1
+        ) {
+            self::refuseUnsafeAssetsPath($assetsPath, 'must not be an absolute path');
+        }
+
+        if (str_contains($assetsPath, '..')) {
+            self::refuseUnsafeAssetsPath($assetsPath, 'contains ".." (path traversal)');
+        }
+
+        $pathSegments = array_values(array_filter(
+            explode('/', trim($assetsPath, '/')),
+            static fn (string $pathSegment): bool => $pathSegment !== '' && $pathSegment !== '.',
+        ));
+
+        if ($pathSegments === []) {
+            self::refuseUnsafeAssetsPath($assetsPath, 'is empty after normalization');
+        }
+
+        if (! in_array($pathSegments[0], ['vendor', 'assets', 'build'], true)) {
+            self::refuseUnsafeAssetsPath($assetsPath, 'must start with "vendor/", "assets/" or "build/"');
+        }
+
+        if (! isset($pathSegments[1])) {
+            self::refuseUnsafeAssetsPath($assetsPath, 'must include a package subdirectory after the prefix');
+        }
+    }
+
+    private static function refuseUnsafeAssetsPath(string $assetsPath, string $reason): never
+    {
+        throw new RuntimeException(
+            "Refusing to publish assets: assets_path {$reason}; value '{$assetsPath}'. Allowed example: 'vendor/<package-name>'."
+        );
     }
 
     private static function throwInvalidUrl(string $url, string $field): never
