@@ -301,7 +301,7 @@ Parametri dei componenti con API non banale. Gli attributi HTML comuni (`class`,
 | `lang` | `?string` | Attributo `lang` di `<html>`; se null, locale dell'app |
 | `light`, `sticky` | `bool` | Tema e comportamento sticky per l'header |
 | `skipToContent`, `skipLabel` | `bool`, `?string` | Link «salta al contenuto» e sua etichetta |
-| `bodyClass`, `mainClass` | `string`, `?string` | Classi di `<body>` e `<main>` |
+| `bodyClass`, `mainClass` | `string`, `?string` | Classi di `<body>` e `<main>`; `bodyClass` sostituisce il default `bg-white` |
 | `footerTitle`, `footerSubtitle`, `footerLogo`, `footerLogoAlt`, `footerUrl`, `footerCopyright` | `?string` | Dati del brand per il footer; di norma via slot `footer` |
 | `csrf` | `bool` | Meta tag csrf-token |
 | `showFooter` | `bool` | Rendering del footer |

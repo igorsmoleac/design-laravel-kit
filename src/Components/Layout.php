@@ -113,8 +113,12 @@ class Layout extends BaseComponent
 
     public function bodyClasses(): string
     {
-        return collect(['bg-white', $this->bodyClass])
-            ->filter()
-            ->implode(' ');
+        $bodyClass = trim((string) $this->bodyClass);
+
+        if ($bodyClass === '') {
+            return 'bg-white';
+        }
+
+        return $bodyClass;
     }
 }

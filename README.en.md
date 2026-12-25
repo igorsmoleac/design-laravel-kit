@@ -301,7 +301,7 @@ Parameters of the components with a non-trivial API. Common HTML attributes (`cl
 | `lang` | `?string` | `lang` attribute of `<html>`; falls back to the app locale when null |
 | `light`, `sticky` | `bool` | Theme and sticky behaviour for the header |
 | `skipToContent`, `skipLabel` | `bool`, `?string` | Skip-to-content link and its label |
-| `bodyClass`, `mainClass` | `string`, `?string` | Classes of `<body>` and `<main>` |
+| `bodyClass`, `mainClass` | `string`, `?string` | Classes of `<body>` and `<main>`; `bodyClass` replaces the default `bg-white` |
 | `footerTitle`, `footerSubtitle`, `footerLogo`, `footerLogoAlt`, `footerUrl`, `footerCopyright` | `?string` | Footer brand data; normally provided via the `footer` slot |
 | `csrf` | `bool` | csrf-token meta tag |
 | `showFooter` | `bool` | Footer rendering |

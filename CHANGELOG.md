@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Layout: il prop `bodyClass` ora sostituisce la classe di default `bg-white` sul `<body>`; se omesso (o vuoto/composto da soli spazi) viene comunque applicato `bg-white`.
 - URL/href: con `strict_urls` disabilitato gli URL non validi non sono più sostituiti con `#`; vengono risolti a `null`, segnalati con un warning e resi senza attributo `href` (senza errore 500 e senza URL pericolosi nell'HTML), inclusi provider SPID, header/footer composti e URL annidati del footer.
 
 ### Docs
