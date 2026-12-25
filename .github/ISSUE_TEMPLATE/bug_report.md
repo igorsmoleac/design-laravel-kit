@@ -12,7 +12,7 @@ A clear and concise description of what the bug is.
 
 ## Environment
 
-- **Package version:** (e.g., 0.1.0)
+- **Package version:** (e.g., 1.0.2)
 - **Laravel version:** (e.g., 12.0)
 - **PHP version:** (e.g., 8.3.12)
 - **OS:** (e.g., Ubuntu 24.04, macOS 14)
