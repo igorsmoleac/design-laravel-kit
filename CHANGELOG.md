@@ -7,12 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-25
+
 ### Added
 
 - Comando `design-laravel-kit:doctor` per rilevare asset pubblicati mancanti o non aggiornati confrontando gli hash SHA-256 con `resources/dist`.
 - Opzione `--force` di `design-laravel-kit:install` propagata a `design-laravel-kit:publish-assets` per sovrascrivere gli asset esistenti.
-
-### Changed
 
 ### Fixed
 
