@@ -5,7 +5,11 @@ All notable changes to `design-laravel-kit` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.0.2] - 2026-12-25
+
+### Fixed
+
+- Layout/Header/Footer: gli attributi degli slot (`slim`, `center`, `navbar`, `footer`) non subiscono più doppio escaping; apostrofi (`Comune dell'Aquila`) e `&` negli URL (`/login?a=1&b=2`) ora compaiono nell'HTML finale con un solo livello di escape (`&#039;`, `&amp;`) invece di `&amp;#039;` e `&amp;amp;`, mantenendo la protezione XSS.
 
 ## [1.0.1] - 2026-12-25
 

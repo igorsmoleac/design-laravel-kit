@@ -178,6 +178,51 @@ BLADE);
         $this->assertStringContainsString('it-nav-wrapper', $html);
     }
 
+    public function test_bound_slim_slot_attributes_are_escaped_exactly_once(): void
+    {
+        $html = (string) $this->blade(<<<'BLADE'
+@php($slimEnte = "Comune dell'Aquila")
+@php($slimLoginUrl = '/login?a=1&b=2')
+<x-italia::header>
+    <x-slot:slim :ente="$slimEnte" :login-url="$slimLoginUrl"></x-slot:slim>
+</x-italia::header>
+BLADE);
+
+        $this->assertStringContainsString('Comune dell&#039;Aquila', $html);
+        $this->assertStringContainsString('href="/login?a=1&amp;b=2"', $html);
+        $this->assertStringNotContainsString('&amp;#039;', $html);
+        $this->assertStringNotContainsString('&amp;amp;', $html);
+    }
+
+    public function test_bound_center_slot_attributes_are_escaped_exactly_once(): void
+    {
+        $html = (string) $this->blade(<<<'BLADE'
+@php($centerTitle = "Comune dell'Aquila")
+@php($centerUrl = '/cerca?a=1&b=2')
+<x-italia::header>
+    <x-slot:center :title="$centerTitle" :url="$centerUrl"></x-slot:center>
+</x-italia::header>
+BLADE);
+
+        $this->assertStringContainsString('class="it-brand-title">Comune dell&#039;Aquila</div>', $html);
+        $this->assertStringContainsString('href="/cerca?a=1&amp;b=2"', $html);
+        $this->assertStringNotContainsString('&amp;#039;', $html);
+        $this->assertStringNotContainsString('&amp;amp;', $html);
+    }
+
+    public function test_script_tag_in_bound_slim_slot_attribute_stays_escaped(): void
+    {
+        $html = (string) $this->blade(<<<'BLADE'
+@php($slimEnte = '<script>alert(1)</script>')
+<x-italia::header>
+    <x-slot:slim :ente="$slimEnte"></x-slot:slim>
+</x-italia::header>
+BLADE);
+
+        $this->assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $html);
+        $this->assertStringNotContainsString('<script>alert(1)</script>', $html);
+    }
+
     public function test_small_option_affects_only_center_wrapper_class(): void
     {
         $header = new Header(small: true);
