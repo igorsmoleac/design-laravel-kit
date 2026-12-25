@@ -5,7 +5,7 @@
                 <div class="row clearfix">
                     <div class="col-sm-12">
                         <div class="it-brand-wrapper">
-                            <a href="{{ $brandUrl() }}">
+                            <a @if ($brandUrl() !== null)href="{{ $brandUrl() }}"@endif>
                                 @if ($hasLogo())
                                     <img class="icon" src="{{ $logo }}" alt="{{ $logoAlt ?? $title }}">
                                 @else

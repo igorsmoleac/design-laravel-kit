@@ -4,7 +4,7 @@
             <div class="col-12">
                 <div class="it-header-center-content-wrapper">
                     <div class="it-brand-wrapper">
-                        <a href="{{ $brandUrl() }}">
+                        <a @if ($brandUrl() !== null)href="{{ $brandUrl() }}"@endif>
                             @if ($hasLogo())
                                 <img class="icon" src="{{ $logo }}" alt="{{ $logoAlt ?? $title }}">
                             @else
@@ -34,7 +34,7 @@
                             @if ($hasSearch())
                                 <div class="it-search-wrapper">
                                     <span class="d-none d-md-block">{{ __('design-laravel-kit::Cerca') }}</span>
-                                    <a class="search-link rounded-icon" href="{{ $searchUrl }}" aria-label="{{ __('design-laravel-kit::Cerca') }}">
+                                    <a class="search-link rounded-icon"@if ($searchUrl !== null) href="{{ $searchUrl }}"@endif aria-label="{{ __('design-laravel-kit::Cerca') }}">
                                         <x-italia::icon name="it-search" />
                                     </a>
                                 </div>

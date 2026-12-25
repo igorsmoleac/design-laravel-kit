@@ -82,20 +82,12 @@ final class ConfigValidator
 
     public static function assertUrl(?string $url, string $field): void
     {
-        if ($url === null || self::isValidUrl($url)) {
-            return;
-        }
-
-        if (self::strictUrls()) {
-            self::throwInvalidUrl($url, $field);
-        }
-
-        Log::warning("Invalid URL in component field '{$field}': '" . self::displayUrl($url) . "' is not a valid link and is rendered as-is.");
+        self::resolveUrl($url, $field);
     }
 
     /**
      * True when URLs must throw on invalid values; false for the lenient
-     * mode that logs a warning and renders '#' instead. Defaults to strict
+     * mode that logs a warning and omits the URL instead. Defaults to strict
      * when no application config is available.
      */
     public static function strictUrls(): bool
@@ -146,10 +138,10 @@ final class ConfigValidator
 
     /**
      * Resolves a URL for rendering: valid URLs pass through, invalid ones
-     * throw in strict mode or are replaced with '#' (with a logged warning)
-     * in lenient mode.
+     * throw in strict mode or return null (with a logged warning) in lenient
+     * mode so Blade can omit the href attribute.
      */
-    private static function resolveUrl(?string $url, string $field): ?string
+    public static function resolveUrl(?string $url, string $field): ?string
     {
         if ($url === null || self::isValidUrl($url)) {
             return $url;
@@ -159,12 +151,12 @@ final class ConfigValidator
             self::throwInvalidUrl($url, $field);
         }
 
-        Log::warning("Invalid URL in component field '{$field}': '" . self::displayUrl($url) . "' is not a valid link and is replaced with '#'.");
+        Log::warning("Invalid URL in component field '{$field}': '" . self::displayUrl($url) . "' is not a valid link and is omitted.");
 
-        return '#';
+        return null;
     }
 
-    public static function logoUrl(string $value, string $field): string
+    public static function logoUrl(string $value, string $field): ?string
     {
         if ($value === '') {
             throw new InvalidArgumentException("Field '{$field}' must be a valid HTTP(S) URL, root-relative path, or data:image/* URI.");
@@ -174,7 +166,7 @@ final class ConfigValidator
             return $value;
         }
 
-        return self::resolveUrl($value, $field) ?? $value;
+        return self::resolveUrl($value, $field);
     }
 
     /** @param array<string, mixed> $data */
@@ -184,7 +176,19 @@ final class ConfigValidator
     }
 
     /** @param array<string, mixed> $data */
-    public static function requiredUrl(array $data, string $field): string
+    public static function requiredUrl(array $data, string $field): ?string
+    {
+        return self::resolveUrl(self::requiredUrlValue($data, $field), $field);
+    }
+
+    /**
+     * Returns the raw value of a required URL field before URL resolution:
+     * null and missing values are rejected, while an empty or invalid string
+     * is left to the strict/lenient URL policy.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public static function requiredUrlValue(array $data, string $field): string
     {
         $url = self::optionalString($data, $field);
 
@@ -192,7 +196,7 @@ final class ConfigValidator
             return self::requiredString($data, $field);
         }
 
-        return self::resolveUrl($url, $field) ?? $url;
+        return $url;
     }
 
     public static function cspNonce(?string $explicit, ?string $configured): ?string

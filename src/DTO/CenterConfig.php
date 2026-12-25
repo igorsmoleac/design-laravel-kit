@@ -6,24 +6,26 @@ final readonly class CenterConfig
 {
     public ?string $title;
 
+    public ?string $logo;
+
+    public ?string $url;
+
+    public ?string $searchUrl;
+
     public function __construct(
         ?string $title = null,
         public ?string $tagline = null,
-        public ?string $logo = null,
+        ?string $logo = null,
         public ?string $logoAlt = null,
-        public ?string $url = null,
-        public ?string $searchUrl = null,
+        ?string $url = null,
+        ?string $searchUrl = null,
         public bool $small = false,
         public bool $light = false,
     ) {
         $this->title = $title === '' ? null : $title;
-
-        if ($this->logo !== null && $this->logo !== '') {
-            ConfigValidator::logoUrl($this->logo, 'logo');
-        }
-
-        ConfigValidator::assertUrl($this->url, 'url');
-        ConfigValidator::assertUrl($this->searchUrl, 'searchUrl');
+        $this->logo = $logo === null || $logo === '' ? $logo : ConfigValidator::logoUrl($logo, 'logo');
+        $this->url = ConfigValidator::resolveUrl($url, 'url');
+        $this->searchUrl = ConfigValidator::resolveUrl($searchUrl, 'searchUrl');
     }
 
     /** @param array<array-key, mixed> $data */
@@ -36,8 +38,8 @@ final readonly class CenterConfig
             tagline: ConfigValidator::optionalString($data, 'tagline'),
             logo: ConfigValidator::optionalString($data, 'logo'),
             logoAlt: ConfigValidator::optionalString($data, 'logoAlt'),
-            url: ConfigValidator::optionalUrl($data, 'url'),
-            searchUrl: ConfigValidator::optionalUrl($data, 'searchUrl'),
+            url: ConfigValidator::optionalString($data, 'url'),
+            searchUrl: ConfigValidator::optionalString($data, 'searchUrl'),
             small: ConfigValidator::boolean($data, 'small'),
             light: ConfigValidator::boolean($data, 'light'),
         );

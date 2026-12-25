@@ -3,6 +3,7 @@
 namespace IgorSmoleac\DesignLaravelKit\Components;
 
 use Closure;
+use IgorSmoleac\DesignLaravelKit\DTO\ConfigValidator;
 use IgorSmoleac\DesignLaravelKit\DTO\FooterConfig;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\ComponentSlot;
@@ -13,6 +14,8 @@ class Footer extends BaseComponent
 
     private bool $hasLegalLinkContent = false;
 
+    private bool $urlProvided;
+
     public function __construct(
         public ?string $title = null,
         public ?string $subtitle = null,
@@ -21,7 +24,12 @@ class Footer extends BaseComponent
         public ?string $url = null,
         public ?string $copyright = null,
         public bool $light = false,
-    ) {}
+        ?bool $urlProvided = null,
+    ) {
+        $this->urlProvided = $urlProvided ?? $this->url !== null;
+        $this->logo = $this->logo === null || $this->logo === '' ? $this->logo : ConfigValidator::logoUrl($this->logo, 'logo');
+        $this->url = ConfigValidator::resolveUrl($this->url, 'url');
+    }
 
     public function render(): Closure
     {
@@ -69,9 +77,13 @@ class Footer extends BaseComponent
         return $this->subtitle !== null;
     }
 
-    public function brandUrl(): string
+    public function brandUrl(): ?string
     {
-        return $this->url ?? '#';
+        if ($this->url !== null) {
+            return $this->url;
+        }
+
+        return $this->urlProvided ? null : '#';
     }
 
     public function currentYear(): int

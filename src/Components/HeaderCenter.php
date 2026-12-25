@@ -4,6 +4,7 @@ namespace IgorSmoleac\DesignLaravelKit\Components;
 
 use Closure;
 use IgorSmoleac\DesignLaravelKit\DTO\CenterConfig;
+use IgorSmoleac\DesignLaravelKit\DTO\ConfigValidator;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\ComponentSlot;
 
@@ -12,6 +13,10 @@ class HeaderCenter extends BaseComponent
     protected ?CenterConfig $centerConfig = null;
 
     private bool $socialLinksPresent = false;
+
+    private bool $urlProvided;
+
+    private bool $searchUrlProvided;
 
     public function __construct(
         public ?string $title = null,
@@ -22,7 +27,15 @@ class HeaderCenter extends BaseComponent
         public ?string $searchUrl = null,
         public bool $small = false,
         public bool $light = false,
-    ) {}
+        ?bool $urlProvided = null,
+        ?bool $searchUrlProvided = null,
+    ) {
+        $this->urlProvided = $urlProvided ?? $this->url !== null;
+        $this->searchUrlProvided = $searchUrlProvided ?? $this->searchUrl !== null;
+        $this->logo = $this->logo === null || $this->logo === '' ? $this->logo : ConfigValidator::logoUrl($this->logo, 'logo');
+        $this->url = ConfigValidator::resolveUrl($this->url, 'url');
+        $this->searchUrl = ConfigValidator::resolveUrl($this->searchUrl, 'searchUrl');
+    }
 
     public function render(): Closure
     {
@@ -73,12 +86,16 @@ class HeaderCenter extends BaseComponent
 
     public function hasSearch(): bool
     {
-        return $this->searchUrl !== null;
+        return $this->searchUrlProvided;
     }
 
-    public function brandUrl(): string
+    public function brandUrl(): ?string
     {
-        return $this->url ?? '#';
+        if ($this->url !== null) {
+            return $this->url;
+        }
+
+        return $this->urlProvided ? null : '#';
     }
 
     public function wrapperClass(): string

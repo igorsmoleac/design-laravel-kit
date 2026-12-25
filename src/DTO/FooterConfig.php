@@ -8,6 +8,13 @@ final readonly class FooterConfig
 {
     public ?string $title;
 
+    public ?string $logo;
+
+    public ?string $url;
+
+    /** @var list<array<string, mixed>> */
+    public array $sections;
+
     /**
      * @param  list<LegalLinkConfig>  $legalLinks
      * @param  list<array<string, mixed>>  $sections
@@ -17,23 +24,20 @@ final readonly class FooterConfig
     public function __construct(
         ?string $title = null,
         public ?string $subtitle = null,
-        public ?string $logo = null,
+        ?string $logo = null,
         public ?string $logoAlt = null,
-        public ?string $url = null,
+        ?string $url = null,
         public array $legalLinks = [],
-        public array $sections = [],
+        array $sections = [],
         public array $contacts = [],
         public array $social = [],
         public ?string $copyright = null,
         public bool $light = false,
     ) {
         $this->title = $title === '' ? null : $title;
-
-        if ($this->logo !== null && $this->logo !== '') {
-            ConfigValidator::logoUrl($this->logo, 'logo');
-        }
-
-        ConfigValidator::assertUrl($this->url, 'url');
+        $this->logo = $logo === null || $logo === '' ? $logo : ConfigValidator::logoUrl($logo, 'logo');
+        $this->url = ConfigValidator::resolveUrl($url, 'url');
+        $this->sections = self::arrayList($sections, 'sections');
 
         foreach ($this->legalLinks as $legalLink) {
             if (! $legalLink instanceof LegalLinkConfig) {
@@ -58,9 +62,9 @@ final readonly class FooterConfig
             subtitle: ConfigValidator::optionalString($data, 'subtitle'),
             logo: ConfigValidator::optionalString($data, 'logo'),
             logoAlt: ConfigValidator::optionalString($data, 'logoAlt'),
-            url: ConfigValidator::optionalUrl($data, 'url'),
+            url: ConfigValidator::optionalString($data, 'url'),
             legalLinks: self::legalLinks(ConfigValidator::list($data, 'legalLinks')),
-            sections: self::arrayList(ConfigValidator::list($data, 'sections'), 'sections'),
+            sections: ConfigValidator::list($data, 'sections'),
             contacts: self::arrayList(ConfigValidator::list($data, 'contacts'), 'contacts'),
             social: self::socialLinks(ConfigValidator::list($data, 'social')),
             copyright: ConfigValidator::optionalString($data, 'copyright'),
@@ -100,7 +104,9 @@ final readonly class FooterConfig
                 continue;
             }
 
-            self::validateNestedUrl($item['url'] ?? null, "sections.{$index}.url");
+            if (array_key_exists('url', $item)) {
+                $item['url'] = self::resolveNestedUrl($item['url'], "sections.{$index}.url");
+            }
 
             $links = $item['links'] ?? [];
 
@@ -113,24 +119,34 @@ final readonly class FooterConfig
                     throw new InvalidArgumentException("Field 'sections.{$index}.links.{$linkIndex}' must be an array.");
                 }
 
-                self::validateNestedUrl($link['url'] ?? null, "sections.{$index}.links.{$linkIndex}.url");
+                if (array_key_exists('url', $link)) {
+                    $link['url'] = self::resolveNestedUrl($link['url'], "sections.{$index}.links.{$linkIndex}.url");
+                }
+
+                $links[$linkIndex] = $link;
             }
+
+            if (array_key_exists('links', $item)) {
+                $item['links'] = $links;
+            }
+
+            $items[$index] = $item;
         }
 
         return $items;
     }
 
-    private static function validateNestedUrl(mixed $url, string $field): void
+    private static function resolveNestedUrl(mixed $url, string $field): ?string
     {
         if ($url === null || $url === '') {
-            return;
+            return $url;
         }
 
         if (! is_string($url)) {
             throw new InvalidArgumentException("Field '{$field}' must be a string or null.");
         }
 
-        ConfigValidator::assertUrl($url, $field);
+        return ConfigValidator::resolveUrl($url, $field);
     }
 
     /** @param list<mixed> $items

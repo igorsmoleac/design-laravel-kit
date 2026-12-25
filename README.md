@@ -83,7 +83,7 @@ php artisan vendor:publish --tag=design-laravel-kit-config --force
 |--------|------|---------|-------------|
 | `id_prefix` | `string` | `'dlk'` | Prefisso degli ID HTML generati dai componenti |
 | `assets_path` | `string` | `'vendor/design-laravel-kit'` | Percorso pubblico degli asset |
-| `strict_urls` | `bool` | `true` in locale, `false` altrove | URL non validi: in locale generano un'eccezione, altrove vengono sostituiti con `#` con un warning nel log |
+| `strict_urls` | `bool` | `true` in locale, `false` altrove | URL non validi: in locale generano un'eccezione, altrove vengono omessi (`href` non renderizzato) con un warning nel log |
 
 La versione degli asset è risolta automaticamente da `Composer\InstalledVersions`.
 
@@ -375,7 +375,7 @@ I campi URL dei componenti accettano:
 
 Sono rifiutati: `javascript:`, `vbscript:`, `file:`, `ftp:`, ogni altro schema non ammesso, `data:` (tranne `data:image/*` per `logo` e `Card::$image`) e la stringa vuota.
 
-La validazione è applicata nei componenti helper (`header-nav-item`, `footer-legal-link`, `footer-social-link`, ecc.) e in `button`, `card`, `badge`, `spid-button`, `cie-button`. Un URL non valido genera `InvalidArgumentException` con l'elenco delle forme ammesse nel messaggio.
+La validazione è applicata nei componenti helper (`header-nav-item`, `footer-legal-link`, `footer-social-link`, ecc.) e in `button`, `card`, `badge`, `spid-button`, `cie-button`. Con `strict_urls` attivo un URL non valido genera `InvalidArgumentException` con l'elenco delle forme ammesse nel messaggio. Con `strict_urls` disabilitato il valore viene registrato come warning e risolto a `null`: i link sono renderizzati senza attributo `href` (e le immagini senza URL non valido), quindi la pagina non fallisce e l'URL pericoloso non compare nell'HTML.
 
 Gli slot `slim`, `center`, `navbar`, `footer`, `sections`, `social` e `legal-links` usano attributi Blade nominati, non array. Anche `HeaderSlim`, `HeaderCenter` e `HeaderNavbar` autonomi usano attributi scalari e slot, non array. I DTO readonly (`SlimConfig`, `CenterConfig`, ecc.) sono dettagli interni: non vanno passati dai template.
 
@@ -391,7 +391,7 @@ I componenti `Layout`, `Header` e `Footer` non accettano più array di configura
 
 Comportamenti cambiati rispetto a 0.4.x:
 
-- **Validazione URL**: gli URL non validi generano ora `InvalidArgumentException` invece di essere renderizzati così come sono (vedi «Politica URL»).
+- **Validazione URL**: in modalità strict gli URL non validi generano `InvalidArgumentException` invece di essere renderizzati così come sono; in modalità lenient vengono omessi con un warning nel log (vedi «Politica URL»).
 - **Voce di navigazione senza `url`**: una voce normale senza `url` genera un'eccezione esplicita; le voci `dropdown` mantengono il fallback `href="#"`.
 - **Slot self-closing**: `<x-slot:slim />` non è supportato in Laravel 13; usare la forma esplicita `<x-slot:slim></x-slot:slim>`.
 

@@ -6,10 +6,14 @@ use InvalidArgumentException;
 
 final readonly class SlimConfig
 {
+    public ?string $enteUrl;
+
+    public ?string $loginUrl;
+
     public function __construct(
         public string $ente,
-        public ?string $enteUrl = null,
-        public ?string $loginUrl = null,
+        ?string $enteUrl = null,
+        ?string $loginUrl = null,
         public ?string $loginLabel = null,
         public bool $light = false,
         public bool $sticky = false,
@@ -22,8 +26,8 @@ final readonly class SlimConfig
             throw new InvalidArgumentException("Field 'loginLabel' must be a non-empty string.");
         }
 
-        ConfigValidator::assertUrl($this->enteUrl, 'enteUrl');
-        ConfigValidator::assertUrl($this->loginUrl, 'loginUrl');
+        $this->enteUrl = ConfigValidator::resolveUrl($enteUrl, 'enteUrl');
+        $this->loginUrl = ConfigValidator::resolveUrl($loginUrl, 'loginUrl');
     }
 
     /** @param array<array-key, mixed> $data */
@@ -33,8 +37,8 @@ final readonly class SlimConfig
 
         return new self(
             ente: ConfigValidator::requiredString($data, 'ente'),
-            enteUrl: ConfigValidator::optionalUrl($data, 'enteUrl'),
-            loginUrl: ConfigValidator::optionalUrl($data, 'loginUrl'),
+            enteUrl: ConfigValidator::optionalString($data, 'enteUrl'),
+            loginUrl: ConfigValidator::optionalString($data, 'loginUrl'),
             loginLabel: ConfigValidator::optionalString($data, 'loginLabel'),
             light: ConfigValidator::boolean($data, 'light'),
             sticky: ConfigValidator::boolean($data, 'sticky'),

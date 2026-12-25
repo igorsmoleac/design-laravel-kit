@@ -11,11 +11,14 @@ class Badge extends BaseComponent
 {
     protected BadgeVariant $variant;
 
+    private bool $hrefProvided;
+
     public function __construct(
         string|BadgeVariant $variant = BadgeVariant::Primary,
         public bool $pill = false,
         public ?string $href = null,
     ) {
+        $this->hrefProvided = $this->href !== null;
         $this->href = ConfigValidator::optionalUrl(['href' => $this->href], 'href');
 
         $this->variant = $variant instanceof BadgeVariant
@@ -44,6 +47,6 @@ class Badge extends BaseComponent
 
     public function tagName(): string
     {
-        return $this->href !== null ? 'a' : 'span';
+        return $this->hrefProvided ? 'a' : 'span';
     }
 }

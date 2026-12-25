@@ -3,6 +3,7 @@
 namespace IgorSmoleac\DesignLaravelKit\Components;
 
 use Closure;
+use IgorSmoleac\DesignLaravelKit\DTO\ConfigValidator;
 use IgorSmoleac\DesignLaravelKit\DTO\SlimConfig;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\ComponentSlot;
@@ -19,6 +20,10 @@ class HeaderSlim extends BaseComponent
 
     private bool $languagesPresent = false;
 
+    private bool $enteUrlProvided;
+
+    private bool $loginUrlProvided;
+
     public function __construct(
         ?string $ente = null,
         public ?string $enteUrl = null,
@@ -27,9 +32,15 @@ class HeaderSlim extends BaseComponent
         public ?string $languageLabel = null,
         public bool $light = false,
         public bool $sticky = false,
+        ?bool $enteUrlProvided = null,
+        ?bool $loginUrlProvided = null,
     ) {
         $this->ente = $ente ?? __('design-laravel-kit::Ente appartenenza');
         $this->loginLabel = $loginLabel ?? __('design-laravel-kit::Accedi');
+        $this->enteUrlProvided = $enteUrlProvided ?? $this->enteUrl !== null;
+        $this->loginUrlProvided = $loginUrlProvided ?? $this->loginUrl !== null;
+        $this->enteUrl = ConfigValidator::resolveUrl($this->enteUrl, 'enteUrl');
+        $this->loginUrl = ConfigValidator::resolveUrl($this->loginUrl, 'loginUrl');
     }
 
     public function render(): Closure
@@ -63,7 +74,7 @@ class HeaderSlim extends BaseComponent
 
     public function hasEnteLink(): bool
     {
-        return $this->enteUrl !== null;
+        return $this->enteUrlProvided;
     }
 
     public function hasLinks(): bool
@@ -78,7 +89,7 @@ class HeaderSlim extends BaseComponent
 
     public function hasLogin(): bool
     {
-        return $this->loginUrl !== null;
+        return $this->loginUrlProvided;
     }
 
     public function menuId(): string

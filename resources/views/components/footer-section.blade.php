@@ -1,7 +1,7 @@
 <div class="col-lg-3 col-md-3 col-sm-6 pb-2" {{ $attributes }}>
     <h4>
-        @if ($url)
-            <a href="{{ $url }}">{{ $title }}</a>
+        @if ($hasLink())
+            <a @if ($url !== null)href="{{ $url }}"@endif>{{ $title }}</a>
         @else
             {{ $title }}
         @endif

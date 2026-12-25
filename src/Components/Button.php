@@ -14,6 +14,8 @@ class Button extends BaseComponent
 
     protected ButtonSize $size;
 
+    private bool $hrefProvided;
+
     public function __construct(
         string|ButtonVariant $variant = ButtonVariant::Primary,
         string|ButtonSize $size = ButtonSize::Medium,
@@ -22,7 +24,9 @@ class Button extends BaseComponent
         public bool $disabled = false,
         public bool $loading = false,
         public bool $block = false,
+        bool $forceLink = false,
     ) {
+        $this->hrefProvided = $forceLink || $this->href !== null;
         $this->href = ConfigValidator::optionalUrl(['href' => $this->href], 'href');
 
         $this->variant = $variant instanceof ButtonVariant
@@ -62,7 +66,7 @@ class Button extends BaseComponent
 
     public function isLink(): bool
     {
-        return $this->href !== null;
+        return $this->hrefProvided;
     }
 
     public function isDisabled(): bool

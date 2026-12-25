@@ -7,6 +7,7 @@ use IgorSmoleac\DesignLaravelKit\DTO\CenterConfig;
 use IgorSmoleac\DesignLaravelKit\DTO\ConfigValidator;
 use IgorSmoleac\DesignLaravelKit\DTO\FooterConfig;
 use IgorSmoleac\DesignLaravelKit\DTO\NavItemConfig;
+use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
 use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -181,13 +182,16 @@ class ConfigValidatorTest extends TestCase
         );
     }
 
-    public function test_lenient_mode_replaces_invalid_url_with_hash(): void
+    public function test_lenient_mode_resolves_invalid_urls_to_null_and_logs_a_warning(): void
     {
         config(['design-laravel-kit.strict_urls' => false]);
+        Log::shouldReceive('warning')->atLeast()->once()->withArgs(
+            static fn (string $message): bool => str_contains($message, 'Invalid URL in component field') && str_contains($message, 'is omitted')
+        );
 
-        $this->assertSame('#', ConfigValidator::optionalUrl(['url' => 'javascript:alert(1)'], 'url'));
-        $this->assertSame('#', ConfigValidator::requiredUrl(['url' => 'not a url'], 'url'));
-        $this->assertSame('#', ConfigValidator::logoUrl('javascript:alert(1)', 'logo'));
+        $this->assertNull(ConfigValidator::optionalUrl(['url' => 'javascript:alert(1)'], 'url'));
+        $this->assertNull(ConfigValidator::requiredUrl(['url' => 'not a url'], 'url'));
+        $this->assertNull(ConfigValidator::logoUrl('javascript:alert(1)', 'logo'));
     }
 
     public function test_lenient_mode_does_not_throw_in_assert_url(): void

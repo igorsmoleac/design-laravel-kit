@@ -1,6 +1,6 @@
 @if ($dropdown)
     <li class="nav-item dropdown" {{ $attributes }}>
-        <a class="nav-link dropdown-toggle" href="{{ $config()->url ?: '#' }}" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <a class="nav-link dropdown-toggle"@if ($config()->url !== null) href="{{ $config()->url }}"@endif role="button" data-bs-toggle="dropdown" aria-expanded="false">
             <span>{{ $config()->text }}</span>
             <x-italia::icon name="it-expand" />
         </a>
@@ -14,7 +14,9 @@
     <li class="nav-item" {{ $attributes }}>
         <a
             class="nav-link{{ $config()->active ? ' active' : '' }}"
-            href="{{ $config()->url }}"
+            @if ($config()->url !== null)
+                href="{{ $config()->url }}"
+            @endif
             @if ($config()->active) aria-current="page" @endif
         ><span>{{ $config()->text }}</span></a>
     </li>
