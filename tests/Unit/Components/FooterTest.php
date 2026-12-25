@@ -27,6 +27,22 @@ class FooterTest extends TestCase
         $this->assertStringContainsString('© 2026 Comune di Roma', $html);
     }
 
+    public function test_bound_attributes_with_quotes_and_ampersands_are_escaped_exactly_once(): void
+    {
+        $html = (string) $this->blade(<<<'BLADE'
+@php($footerTitle = "Comune dell'Aquila")
+@php($footerUrl = '/comune?a=1&b=2')
+@php($footerCopyright = '© Comune & partners')
+<x-italia::footer :title="$footerTitle" :url="$footerUrl" :copyright="$footerCopyright" />
+BLADE);
+
+        $this->assertStringContainsString('<h2 class="no_toc">Comune dell&#039;Aquila</h2>', $html);
+        $this->assertStringContainsString('href="/comune?a=1&amp;b=2"', $html);
+        $this->assertStringContainsString('© Comune &amp; partners', $html);
+        $this->assertStringNotContainsString('&amp;#039;', $html);
+        $this->assertStringNotContainsString('&amp;amp;', $html);
+    }
+
     public function test_named_slots_render_sections_social_and_legal_links(): void
     {
         $html = (string) $this->blade(<<<'BLADE'

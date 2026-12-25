@@ -499,4 +499,96 @@ BLADE);
         $this->assertStringNotContainsString('/amministrazione', $html);
         $this->assertStringContainsString('design-laravel-kit.js', $html);
     }
+
+    public function test_static_slim_slot_attributes_are_escaped_exactly_once(): void
+    {
+        $html = (string) $this->blade(<<<'BLADE'
+<x-italia::layout title="T">
+    <x-slot:slim ente="Comune dell'Aquila" login-url="/login?a=1&b=2"></x-slot:slim>
+</x-italia::layout>
+BLADE);
+
+        $this->assertStringContainsString('Comune dell&#039;Aquila', $html);
+        $this->assertStringContainsString('href="/login?a=1&amp;b=2"', $html);
+        $this->assertStringNotContainsString('&amp;#039;', $html);
+        $this->assertStringNotContainsString('&amp;amp;', $html);
+    }
+
+    public function test_static_center_slot_attributes_are_escaped_exactly_once(): void
+    {
+        $html = (string) $this->blade(<<<'BLADE'
+<x-italia::layout title="T">
+    <x-slot:center title="Comune dell'Aquila" url="/cerca?a=1&b=2"></x-slot:center>
+</x-italia::layout>
+BLADE);
+
+        $this->assertStringContainsString('class="it-brand-title">Comune dell&#039;Aquila</div>', $html);
+        $this->assertStringContainsString('href="/cerca?a=1&amp;b=2"', $html);
+        $this->assertStringNotContainsString('&amp;#039;', $html);
+        $this->assertStringNotContainsString('&amp;amp;', $html);
+    }
+
+    public function test_bound_slim_and_center_slot_attributes_are_escaped_exactly_once(): void
+    {
+        $html = (string) $this->blade(<<<'BLADE'
+@php($slimEnte = "Comune dell'Aquila")
+@php($slimLoginUrl = '/login?a=1&b=2')
+@php($centerTitle = "Comune dell'Aquila")
+@php($centerUrl = '/cerca?a=1&b=2')
+<x-italia::layout title="T">
+    <x-slot:slim :ente="$slimEnte" :login-url="$slimLoginUrl"></x-slot:slim>
+    <x-slot:center :title="$centerTitle" :url="$centerUrl"></x-slot:center>
+</x-italia::layout>
+BLADE);
+
+        $this->assertStringContainsString('Comune dell&#039;Aquila', $html);
+        $this->assertStringContainsString('href="/login?a=1&amp;b=2"', $html);
+        $this->assertStringContainsString('class="it-brand-title">Comune dell&#039;Aquila</div>', $html);
+        $this->assertStringContainsString('href="/cerca?a=1&amp;b=2"', $html);
+        $this->assertStringNotContainsString('&amp;#039;', $html);
+        $this->assertStringNotContainsString('&amp;amp;', $html);
+    }
+
+    public function test_bound_footer_slot_attributes_are_escaped_exactly_once(): void
+    {
+        $html = (string) $this->blade(<<<'BLADE'
+@php($footerTitle = "Comune dell'Aquila")
+@php($footerUrl = '/comune?a=1&b=2')
+@php($footerCopyright = '© Comune & partners')
+<x-italia::layout title="T">
+    <x-slot:footer :title="$footerTitle" :url="$footerUrl" :copyright="$footerCopyright"></x-slot:footer>
+</x-italia::layout>
+BLADE);
+
+        $this->assertStringContainsString('<h2 class="no_toc">Comune dell&#039;Aquila</h2>', $html);
+        $this->assertStringContainsString('href="/comune?a=1&amp;b=2"', $html);
+        $this->assertStringContainsString('© Comune &amp; partners', $html);
+        $this->assertStringNotContainsString('&amp;#039;', $html);
+        $this->assertStringNotContainsString('&amp;amp;', $html);
+    }
+
+    public function test_script_tag_in_slim_slot_attribute_stays_escaped(): void
+    {
+        $html = (string) $this->blade(<<<'BLADE'
+@php($slimEnte = '<script>alert(1)</script>')
+<x-italia::layout title="T">
+    <x-slot:slim :ente="$slimEnte"></x-slot:slim>
+</x-italia::layout>
+BLADE);
+
+        $this->assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $html);
+        $this->assertStringNotContainsString('<script>alert(1)</script>', $html);
+    }
+
+    public function test_script_tag_in_static_slim_slot_attribute_stays_escaped(): void
+    {
+        $html = (string) $this->blade(<<<'BLADE'
+<x-italia::layout title="T">
+    <x-slot:slim ente='<script>alert(1)</script>'></x-slot:slim>
+</x-italia::layout>
+BLADE);
+
+        $this->assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $html);
+        $this->assertStringNotContainsString('<script>alert(1)</script>', $html);
+    }
 }

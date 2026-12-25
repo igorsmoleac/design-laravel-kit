@@ -64,6 +64,10 @@ abstract class BaseComponent extends Component
                     "Slot '{$name}' attribute '{$attribute}' must be a named scalar value, not an array."
                 );
             }
+
+            if (is_string($value)) {
+                $attributes[$attribute] = html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            }
         }
 
         return $attributes;
