@@ -5,7 +5,9 @@ return [
     'assets_path' => 'vendor/design-laravel-kit',
     'strict_urls' => env('DESIGN_LARAVEL_KIT_STRICT_URLS', env('APP_ENV', 'production') === 'local'),
     'spid' => [
-        // ATTENZIONE: Questi URL sono segnaposto. Sostituiscili con le route reali della tua applicazione prima del deploy in produzione.
+        // ATTENZIONE: il pacchetto NON registra le route `/spid/login/*`. Questi URL sono segnaposto:
+        // l'applicazione host deve implementare le route o sovrascrivere l'elenco (in questo config
+        // o tramite il prop `providers` di `<x-italia::spid-button>`), altrimenti i link restituiranno 404.
         'providers' => [
             ['name' => 'Poste Italiane', 'url' => '/spid/login/poste'],
             ['name' => 'Aruba PEC', 'url' => '/spid/login/aruba'],

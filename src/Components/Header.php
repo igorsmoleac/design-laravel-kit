@@ -41,6 +41,10 @@ class Header extends BaseComponent
                     'slimConfig' => $this->slimConfig,
                     'centerConfig' => $this->centerConfig,
                     'navbarConfig' => $this->navbarConfig,
+                    'slimEnteUrlProvided' => $slim !== null && $this->urlProvided($slim, 'enteUrl'),
+                    'slimLoginUrlProvided' => $slim !== null && $this->urlProvided($slim, 'loginUrl'),
+                    'centerUrlProvided' => $center !== null && $this->urlProvided($center, 'url'),
+                    'centerSearchUrlProvided' => $center !== null && $this->urlProvided($center, 'searchUrl'),
                 ]);
         };
     }

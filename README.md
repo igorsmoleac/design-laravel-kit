@@ -69,7 +69,15 @@ Per aggiornare il pacchetto, eseguire `composer update igorsmoleac/design-larave
 php artisan design-laravel-kit:publish-assets --force
 ```
 
-L'opzione `--force` sovrascrive gli asset già pubblicati.
+L'opzione `--force` sovrascrive gli asset già pubblicati. In alternativa, `php artisan design-laravel-kit:install --force` riesegue la pubblicazione iniziale forzando la sovrascrittura degli asset.
+
+Per diagnosticare asset mancanti o non aggiornati dopo un aggiornamento Composer:
+
+```bash
+php artisan design-laravel-kit:doctor
+```
+
+Il comando confronta gli hash SHA-256 dei file pubblicati con `resources/dist`; in caso di differenze termina con errore e suggerisce `php artisan design-laravel-kit:publish-assets --force`.
 
 ## Configurazione
 
@@ -83,12 +91,14 @@ php artisan vendor:publish --tag=design-laravel-kit-config --force
 |--------|------|---------|-------------|
 | `id_prefix` | `string` | `'dlk'` | Prefisso degli ID HTML generati dai componenti |
 | `assets_path` | `string` | `'vendor/design-laravel-kit'` | Percorso pubblico degli asset |
-| `strict_urls` | `bool` | `true` in locale, `false` altrove | URL non validi: in locale generano un'eccezione, altrove vengono sostituiti con `#` con un warning nel log |
+| `strict_urls` | `bool` | `true` in locale, `false` altrove | URL non validi: in locale generano un'eccezione, altrove vengono omessi (`href` non renderizzato) con un warning nel log |
 
 La versione degli asset è risolta automaticamente da `Composer\InstalledVersions`.
 
 `assets_path` deve includere una sottocartella del pacchetto sotto `vendor/`, `assets/` o `build/`, ad esempio `vendor/design-laravel-kit`; non impostarlo sul solo prefisso.
 Questo evita che `--force` cancelli gli asset di altri pacchetti.
+
+Se `ASSET_URL` punta a un dominio o CDN diverso dall'applicazione, `asset()` genera un URL cross-origin per `svg/sprites.svg`. I browser applicano una restrizione same-origin ai riferimenti SVG esterni (`<use href="...">`), quindi le icone possono non essere renderizzate anche quando il file è pubblicamente raggiungibile. Per evitarlo, servire `svg/sprites.svg` dallo stesso origin dell'applicazione — ad esempio escludendo questo percorso dal CDN o proxyandolo — oppure incorporare manualmente nel markup gli SVG critici.
 
 Se l'applicazione usa una Content Security Policy restrittiva (`style-src`/`script-src` con nonce), passare il nonce come argomento alle direttive: `@designLaravelKitStyles($nonce)` e `@designLaravelKitScripts($nonce)`, oppure impostarlo a livello di applicazione con `Vite::useCspNonce($nonce)`: le direttive lo usano automaticamente. L'argomento ha precedenza sul nonce di Vite; un nonce con caratteri non validi (virgolette, spazi) genera un'eccezione.
 
@@ -291,7 +301,7 @@ Parametri dei componenti con API non banale. Gli attributi HTML comuni (`class`,
 | `lang` | `?string` | Attributo `lang` di `<html>`; se null, locale dell'app |
 | `light`, `sticky` | `bool` | Tema e comportamento sticky per l'header |
 | `skipToContent`, `skipLabel` | `bool`, `?string` | Link «salta al contenuto» e sua etichetta |
-| `bodyClass`, `mainClass` | `string`, `?string` | Classi di `<body>` e `<main>` |
+| `bodyClass`, `mainClass` | `string`, `?string` | Classi di `<body>` e `<main>`; `bodyClass` sostituisce il default `bg-white` |
 | `footerTitle`, `footerSubtitle`, `footerLogo`, `footerLogoAlt`, `footerUrl`, `footerCopyright` | `?string` | Dati del brand per il footer; di norma via slot `footer` |
 | `csrf` | `bool` | Meta tag csrf-token |
 | `showFooter` | `bool` | Rendering del footer |
@@ -375,7 +385,7 @@ I campi URL dei componenti accettano:
 
 Sono rifiutati: `javascript:`, `vbscript:`, `file:`, `ftp:`, ogni altro schema non ammesso, `data:` (tranne `data:image/*` per `logo` e `Card::$image`) e la stringa vuota.
 
-La validazione è applicata nei componenti helper (`header-nav-item`, `footer-legal-link`, `footer-social-link`, ecc.) e in `button`, `card`, `badge`, `spid-button`, `cie-button`. Un URL non valido genera `InvalidArgumentException` con l'elenco delle forme ammesse nel messaggio.
+La validazione è applicata nei componenti helper (`header-nav-item`, `footer-legal-link`, `footer-social-link`, ecc.) e in `button`, `card`, `badge`, `spid-button`, `cie-button`. Con `strict_urls` attivo un URL non valido genera `InvalidArgumentException` con l'elenco delle forme ammesse nel messaggio. Con `strict_urls` disabilitato il valore viene registrato come warning e risolto a `null`: i link sono renderizzati senza attributo `href` (e le immagini senza URL non valido), quindi la pagina non fallisce e l'URL pericoloso non compare nell'HTML.
 
 Gli slot `slim`, `center`, `navbar`, `footer`, `sections`, `social` e `legal-links` usano attributi Blade nominati, non array. Anche `HeaderSlim`, `HeaderCenter` e `HeaderNavbar` autonomi usano attributi scalari e slot, non array. I DTO readonly (`SlimConfig`, `CenterConfig`, ecc.) sono dettagli interni: non vanno passati dai template.
 
@@ -391,7 +401,7 @@ I componenti `Layout`, `Header` e `Footer` non accettano più array di configura
 
 Comportamenti cambiati rispetto a 0.4.x:
 
-- **Validazione URL**: gli URL non validi generano ora `InvalidArgumentException` invece di essere renderizzati così come sono (vedi «Politica URL»).
+- **Validazione URL**: in modalità strict gli URL non validi generano `InvalidArgumentException` invece di essere renderizzati così come sono; in modalità lenient vengono omessi con un warning nel log (vedi «Politica URL»).
 - **Voce di navigazione senza `url`**: una voce normale senza `url` genera un'eccezione esplicita; le voci `dropdown` mantengono il fallback `href="#"`.
 - **Slot self-closing**: `<x-slot:slim />` non è supportato in Laravel 13; usare la forma esplicita `<x-slot:slim></x-slot:slim>`.
 
@@ -406,7 +416,7 @@ Per una conformità AgID rigorosa su siti PA in produzione:
 
 #### Dropdown SPID
 
-> **Attenzione**: gli URL dei provider predefiniti in `config('design-laravel-kit.spid.providers')` sono segnaposto e restituiscono 404 finché non li si sostituisce con le route reali dell'applicazione.
+> **Attenzione**: il pacchetto **non registra** le route `/spid/login/*`. Gli URL dei provider predefiniti in `config('design-laravel-kit.spid.providers')` sono segnaposto: senza un'implementazione delle route nell'applicazione o una sostituzione dell'elenco (nel config o tramite il prop `providers` del componente) i link restituiscono 404.
 
 Con `dropdown` attivo e `providers` vuoto, viene usato `config('design-laravel-kit.spid.providers')`. È possibile sostituire l'elenco e adattare gli URL alle route SPID dell'applicazione:
 
@@ -424,7 +434,7 @@ Con `dropdown` attivo e `providers` vuoto, viene usato `config('design-laravel-k
 
 ### Note sugli ID
 
-I componenti generano ID HTML univoci tramite `spl_object_id()`. Gli ID sono **stabili all'interno di un singolo render** ma **non tra richieste diverse**. Se il rendering di un componente viene cachato separatamente (es. `Cache::remember`), possono verificarsi collisioni di ID. In questo caso passare un ID esplicito via attributo `id="..."`. Con il morphing DOM di Livewire, passare un ID esplicito se i riferimenti ARIA devono restare stabili tra i render.
+I componenti generano ID HTML univoci tramite un contatore monotonico condiviso nel processo. Gli ID sono **stabili all'interno di un singolo render** ma **non tra richieste diverse**. Se il rendering di un componente viene cachato separatamente (es. `Cache::remember`), possono verificarsi collisioni di ID tra processi o richieste differenti. In questo caso passare un ID esplicito via attributo `id="..."`. Con il morphing DOM di Livewire, passare un ID esplicito se i riferimenti ARIA devono restare stabili tra i render.
 
 ### Modal
 

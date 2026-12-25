@@ -3,8 +3,10 @@
 namespace IgorSmoleac\DesignLaravelKit;
 
 use Composer\InstalledVersions;
+use IgorSmoleac\DesignLaravelKit\Commands\DoctorCommand;
 use IgorSmoleac\DesignLaravelKit\Commands\InstallCommand;
 use IgorSmoleac\DesignLaravelKit\Commands\PublishAssetsCommand;
+use IgorSmoleac\DesignLaravelKit\DTO\ConfigValidator;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 
@@ -59,8 +61,11 @@ class DesignLaravelKitServiceProvider extends ServiceProvider
             ),
         ], 'design-laravel-kit-views');
 
+        $assetsPath = config('design-laravel-kit.assets_path', 'vendor/design-laravel-kit');
+        ConfigValidator::assertSafeAssetsPath($assetsPath);
+
         $this->publishes([
-            __DIR__ . '/../resources/dist' => public_path(config('design-laravel-kit.assets_path', 'vendor/design-laravel-kit')),
+            __DIR__ . '/../resources/dist' => public_path($assetsPath),
         ], 'design-laravel-kit-assets');
     }
 
@@ -73,6 +78,7 @@ class DesignLaravelKitServiceProvider extends ServiceProvider
         $this->commands([
             PublishAssetsCommand::class,
             InstallCommand::class,
+            DoctorCommand::class,
         ]);
     }
 

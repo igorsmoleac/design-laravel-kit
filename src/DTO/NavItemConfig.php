@@ -6,20 +6,18 @@ use InvalidArgumentException;
 
 final readonly class NavItemConfig
 {
+    public ?string $url;
+
     public function __construct(
         public string $text,
-        public string $url,
+        string $url,
         public bool $active = false,
     ) {
         if (trim($this->text) === '') {
             throw new InvalidArgumentException("Field 'text' must be a non-empty string.");
         }
 
-        if (trim($this->url) === '') {
-            throw new InvalidArgumentException("Field 'url' must be a non-empty string.");
-        }
-
-        ConfigValidator::assertUrl($this->url, 'url');
+        $this->url = ConfigValidator::resolveUrl($url, 'url');
     }
 
     /** @param array<array-key, mixed> $data */
@@ -29,7 +27,7 @@ final readonly class NavItemConfig
 
         return new self(
             text: ConfigValidator::requiredString($data, 'text'),
-            url: ConfigValidator::requiredUrl($data, 'url'),
+            url: ConfigValidator::requiredUrlValue($data, 'url'),
             active: ConfigValidator::boolean($data, 'active'),
         );
     }

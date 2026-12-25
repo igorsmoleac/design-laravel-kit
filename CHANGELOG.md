@@ -7,11 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-25
+
 ### Added
 
-### Changed
+- Comando `design-laravel-kit:doctor` per rilevare asset pubblicati mancanti o non aggiornati confrontando gli hash SHA-256 con `resources/dist`.
+- Opzione `--force` di `design-laravel-kit:install` propagata a `design-laravel-kit:publish-assets` per sovrascrivere gli asset esistenti.
 
 ### Fixed
+
+- Layout: il prop `bodyClass` ora sostituisce la classe di default `bg-white` sul `<body>`; se omesso (o vuoto/composto da soli spazi) viene comunque applicato `bg-white`.
+- URL/href: con `strict_urls` disabilitato gli URL non validi non sono più sostituiti con `#`; vengono risolti a `null`, segnalati con un warning e resi senza attributo `href` (senza errore 500 e senza URL pericolosi nell'HTML), inclusi provider SPID, header/footer composti e URL annidati del footer.
+
+### Docs
+
+- README e config: chiarito che il pacchetto non registra le route `/spid/login/*`; gli URL predefiniti dei provider SPID sono segnaposto e vanno implementati o sovrascritti (config o prop `providers`) per evitare 404.
+- README: documentata la restrizione same-origin dello sprite SVG esterno quando `ASSET_URL` punta a un CDN, con le possibili mitigazioni (stesso origin o SVG incorporati manualmente).
 
 ## [1.0.0] - 2026-10-22
 

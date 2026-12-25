@@ -66,6 +66,11 @@ class Layout extends BaseComponent
             ];
             $footerAttributes = array_merge($footerDefaults, $footer ?? []);
             $this->footerConfig = FooterConfig::fromArray($footerAttributes);
+            $slimEnteUrlProvided = $slim !== null && $this->urlProvided($slim, 'enteUrl');
+            $slimLoginUrlProvided = $slim !== null && $this->urlProvided($slim, 'loginUrl');
+            $centerUrlProvided = $center !== null && $this->urlProvided($center, 'url');
+            $centerSearchUrlProvided = $center !== null && $this->urlProvided($center, 'searchUrl');
+            $footerUrlProvided = $this->urlProvided($footerAttributes, 'url');
             $footerSections = $data['footerSections'] ?? $data['footer-sections'] ?? null;
             $footerContacts = $data['footerContacts'] ?? $data['footer-contacts'] ?? null;
             $footerSocial = $data['footerSocial'] ?? $data['footer-social'] ?? null;
@@ -78,6 +83,11 @@ class Layout extends BaseComponent
                     'centerConfig' => $this->centerConfig,
                     'navbarConfig' => $this->navbarConfig,
                     'footerConfig' => $this->footerConfig,
+                    'slimEnteUrlProvided' => $slimEnteUrlProvided,
+                    'slimLoginUrlProvided' => $slimLoginUrlProvided,
+                    'centerUrlProvided' => $centerUrlProvided,
+                    'centerSearchUrlProvided' => $centerSearchUrlProvided,
+                    'footerUrlProvided' => $footerUrlProvided,
                     'footerSections' => $footerSections,
                     'footerContacts' => $footerContacts,
                     'footerSocial' => $footerSocial,
@@ -103,8 +113,12 @@ class Layout extends BaseComponent
 
     public function bodyClasses(): string
     {
-        return collect(['bg-white', $this->bodyClass])
-            ->filter()
-            ->implode(' ');
+        $bodyClass = trim((string) $this->bodyClass);
+
+        if ($bodyClass === '') {
+            return 'bg-white';
+        }
+
+        return $bodyClass;
     }
 }

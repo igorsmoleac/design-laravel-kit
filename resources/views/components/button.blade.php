@@ -1,7 +1,9 @@
 <{{ $tagName }}
     {{ $attributes->class([$cssClass]) }}
     @if ($isLink())
-        href="{{ $href }}"
+        @if ($href !== null)
+            href="{{ $href }}"
+        @endif
         @if ($isDisabled())
             aria-disabled="true"
             tabindex="-1"

@@ -6,8 +6,10 @@ use InvalidArgumentException;
 
 final readonly class SocialLinkConfig
 {
+    public ?string $url;
+
     public function __construct(
-        public string $url,
+        string $url,
         public string $label,
         public string $icon = 'it-link',
     ) {
@@ -19,11 +21,7 @@ final readonly class SocialLinkConfig
             throw new InvalidArgumentException("Field 'icon' must be a non-empty string.");
         }
 
-        if (trim($this->url) === '') {
-            throw new InvalidArgumentException("Field 'url' must be a non-empty string.");
-        }
-
-        ConfigValidator::assertUrl($this->url, 'url');
+        $this->url = ConfigValidator::resolveUrl($url, 'url');
     }
 
     /** @param array<array-key, mixed> $data */
@@ -32,7 +30,7 @@ final readonly class SocialLinkConfig
         $data = ConfigValidator::normalize($data);
 
         return new self(
-            url: ConfigValidator::requiredUrl($data, 'url'),
+            url: ConfigValidator::requiredUrlValue($data, 'url'),
             label: ConfigValidator::requiredString($data, 'label'),
             icon: ConfigValidator::optionalString($data, 'icon', 'it-link') ?? 'it-link',
         );

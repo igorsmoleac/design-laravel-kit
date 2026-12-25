@@ -25,6 +25,8 @@
                 :ente-url="$slimConfig->enteUrl"
                 :login-url="$slimConfig->loginUrl"
                 :login-label="$slimConfig->loginLabel"
+                :ente-url-provided="$slimEnteUrlProvided"
+                :login-url-provided="$slimLoginUrlProvided"
                 :light="$light || $slimConfig->light"
                 :sticky="$slimConfig->sticky"
             >{{ $slim }}</x-slot:slim>
@@ -37,6 +39,8 @@
                 :logo-alt="$centerConfig->logoAlt"
                 :url="$centerConfig->url"
                 :search-url="$centerConfig->searchUrl"
+                :url-provided="$centerUrlProvided"
+                :search-url-provided="$centerSearchUrlProvided"
                 :small="$centerConfig->small"
                 :light="$light || $centerConfig->light"
             >{{ $center }}</x-slot:center>
@@ -63,6 +67,7 @@
             :logo-alt="$footerConfig->logoAlt"
             :url="$footerConfig->url"
             :copyright="$footerConfig->copyright"
+            :url-provided="$footerUrlProvided"
             :light="$light || $footerConfig->light"
         >
             @isset($footerSections)

@@ -12,8 +12,8 @@
         <div class="card-body">
             @if ($title !== null)
                 <{{ $headingTag() }} class="card-title h5">
-                    @if ($href !== null)
-                        <a href="{{ $href }}" class="stretched-link">{{ $title }}</a>
+                    @if ($hasLink())
+                        <a @if ($href !== null)href="{{ $href }}"@endif class="stretched-link">{{ $title }}</a>
                     @else
                         {{ $title }}
                     @endif

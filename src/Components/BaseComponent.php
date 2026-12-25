@@ -2,6 +2,7 @@
 
 namespace IgorSmoleac\DesignLaravelKit\Components;
 
+use IgorSmoleac\DesignLaravelKit\DTO\ConfigValidator;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Str;
 use Illuminate\View\Component;
@@ -9,6 +10,11 @@ use Illuminate\View\ComponentSlot;
 
 abstract class BaseComponent extends Component
 {
+    /**
+     * Monotonic sequence shared by all generated component ids in the process.
+     */
+    private static int $idSequence = 0;
+
     /**
      * Cached unique identifier, resolved once per component instance.
      */
@@ -63,13 +69,26 @@ abstract class BaseComponent extends Component
         return $attributes;
     }
 
+    /** @param array<string, mixed> $attributes */
+    protected function urlProvided(array $attributes, string $field): bool
+    {
+        $normalized = ConfigValidator::normalize($attributes);
+        $providedField = $field . 'Provided';
+
+        if (array_key_exists($providedField, $normalized)) {
+            return ConfigValidator::boolean($normalized, $providedField);
+        }
+
+        return ($normalized[$field] ?? null) !== null;
+    }
+
     /* ------------------------------------------------------------------
      |  Unique identifiers
      | ----------------------------------------------------------------- */
 
     /**
      * Unique id for the root element: explicit attribute wins, otherwise
-     * derived from the field name, otherwise generated randomly.
+     * derived from the field name, otherwise generated from the class name.
      */
     public function id(): string
     {
@@ -89,20 +108,20 @@ abstract class BaseComponent extends Component
     /**
      * Builds a unique ID for this component instance.
      *
-     * `spl_object_id()` guarantees uniqueness within a single render. IDs are not
-     * stable across requests and must not be cached separately from the parent
-     * view: PHP may reuse object IDs after garbage collection, causing collisions
-     * in concurrent caches.
+     * The monotonic sequence is shared by all component subclasses and cannot be
+     * reused when PHP recycles memory from destroyed objects. IDs remain unique
+     * within the process but are not stable or guaranteed unique across requests.
      */
     protected function buildBaseId(): string
     {
         $seed = $this->idSeed();
+        $sequence = ++self::$idSequence;
 
         if ($seed !== null && $seed !== '') {
-            return static::idPrefix() . '-' . $this->slugifyId($seed) . '-' . spl_object_id($this);
+            return static::idPrefix() . '-' . $this->slugifyId($seed) . '-' . $sequence;
         }
 
-        return static::idPrefix() . '-' . Str::kebab(class_basename(static::class)) . '-' . spl_object_id($this);
+        return static::idPrefix() . '-' . Str::kebab(class_basename(static::class)) . '-' . $sequence;
     }
 
     /**

@@ -41,4 +41,16 @@ class InstallCommandTest extends TestCase
         $this->assertFileExists(public_path('vendor/design-laravel-kit/css/design-laravel-kit.css'));
         $this->assertFileExists(public_path('vendor/design-laravel-kit/js/design-laravel-kit.js'));
     }
+
+    public function test_install_force_overwrites_existing_assets(): void
+    {
+        $this->artisan('design-laravel-kit:install')->assertSuccessful();
+
+        $published = public_path('vendor/design-laravel-kit/css/design-laravel-kit.css');
+        file_put_contents($published, 'outdated');
+
+        $this->artisan('design-laravel-kit:install', ['--force' => true])->assertSuccessful();
+
+        $this->assertNotSame('outdated', file_get_contents($published));
+    }
 }

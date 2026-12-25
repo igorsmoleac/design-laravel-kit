@@ -5,6 +5,8 @@
             :ente-url="$slimConfig->enteUrl"
             :login-url="$slimConfig->loginUrl"
             :login-label="$slimConfig->loginLabel"
+            :ente-url-provided="$slimEnteUrlProvided"
+            :login-url-provided="$slimLoginUrlProvided"
             :light="$light || $slimConfig->light"
             :sticky="! $sticky && $slimConfig->sticky"
         >{{ $slim ?? '' }}</x-italia::header-slim>
@@ -20,6 +22,8 @@
                     :logo-alt="$centerConfig->logoAlt"
                     :url="$centerConfig->url"
                     :search-url="$centerConfig->searchUrl"
+                    :url-provided="$centerUrlProvided"
+                    :search-url-provided="$centerSearchUrlProvided"
                     :small="$small || $centerConfig->small"
                     :light="$light || $centerConfig->light"
                 >{{ $center ?? '' }}</x-italia::header-center>

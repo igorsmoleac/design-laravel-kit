@@ -4,7 +4,7 @@
             <div class="col-12">
                 <div class="it-header-slim-wrapper-content">
                     @if ($hasEnteLink())
-                        <a class="d-none d-lg-block navbar-brand" href="{{ $enteUrl }}">{{ $ente }}</a>
+                        <a class="d-none d-lg-block navbar-brand"@if ($enteUrl !== null) href="{{ $enteUrl }}"@endif>{{ $ente }}</a>
                     @else
                         <span class="d-none d-lg-block navbar-brand">{{ $ente }}</span>
                     @endif
@@ -43,7 +43,7 @@
                             @endif
                             @if ($hasLogin())
                                 <div class="it-access-top-wrapper">
-                                    <x-italia::button href="{{ $loginUrl }}" variant="primary" size="sm">{{ $loginLabel }}</x-italia::button>
+                                    <x-italia::button :href="$loginUrl" :force-link="$hasLogin()" variant="primary" size="sm">{{ $loginLabel }}</x-italia::button>
                                 </div>
                             @endif
                         </div>

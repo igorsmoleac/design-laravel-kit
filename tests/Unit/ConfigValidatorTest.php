@@ -7,9 +7,11 @@ use IgorSmoleac\DesignLaravelKit\DTO\CenterConfig;
 use IgorSmoleac\DesignLaravelKit\DTO\ConfigValidator;
 use IgorSmoleac\DesignLaravelKit\DTO\FooterConfig;
 use IgorSmoleac\DesignLaravelKit\DTO\NavItemConfig;
+use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
 use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use RuntimeException;
 
 class ConfigValidatorTest extends TestCase
 {
@@ -180,13 +182,16 @@ class ConfigValidatorTest extends TestCase
         );
     }
 
-    public function test_lenient_mode_replaces_invalid_url_with_hash(): void
+    public function test_lenient_mode_resolves_invalid_urls_to_null_and_logs_a_warning(): void
     {
         config(['design-laravel-kit.strict_urls' => false]);
+        Log::shouldReceive('warning')->atLeast()->once()->withArgs(
+            static fn (string $message): bool => str_contains($message, 'Invalid URL in component field') && str_contains($message, 'is omitted')
+        );
 
-        $this->assertSame('#', ConfigValidator::optionalUrl(['url' => 'javascript:alert(1)'], 'url'));
-        $this->assertSame('#', ConfigValidator::requiredUrl(['url' => 'not a url'], 'url'));
-        $this->assertSame('#', ConfigValidator::logoUrl('javascript:alert(1)', 'logo'));
+        $this->assertNull(ConfigValidator::optionalUrl(['url' => 'javascript:alert(1)'], 'url'));
+        $this->assertNull(ConfigValidator::requiredUrl(['url' => 'not a url'], 'url'));
+        $this->assertNull(ConfigValidator::logoUrl('javascript:alert(1)', 'logo'));
     }
 
     public function test_lenient_mode_does_not_throw_in_assert_url(): void
@@ -206,6 +211,65 @@ class ConfigValidatorTest extends TestCase
             fn () => ConfigValidator::optionalUrl(['url' => 'javascript:alert(1)'], 'url'),
             'url',
         );
+    }
+
+    #[DataProvider('safeAssetsPaths')]
+    public function test_assert_safe_assets_path_accepts_publishable_relative_paths(string $assetsPath): void
+    {
+        ConfigValidator::assertSafeAssetsPath($assetsPath);
+
+        $this->assertTrue(true);
+    }
+
+    /** @return array<string, array{string}> */
+    public static function safeAssetsPaths(): array
+    {
+        return [
+            'default vendor path' => ['vendor/design-laravel-kit'],
+            'assets prefix' => ['assets/design-laravel-kit'],
+            'build prefix' => ['build/design-laravel-kit'],
+            'nested package path' => ['vendor/design-laravel-kit/sub'],
+            'repeated separators' => ['vendor//design-laravel-kit'],
+            'leading dot segment' => ['./vendor/design-laravel-kit'],
+        ];
+    }
+
+    #[DataProvider('unsafeAssetsPaths')]
+    public function test_assert_safe_assets_path_rejects_unsafe_paths(string $assetsPath, string $reason): void
+    {
+        try {
+            ConfigValidator::assertSafeAssetsPath($assetsPath);
+            $this->fail('Expected the unsafe assets_path to be rejected.');
+        } catch (RuntimeException $exception) {
+            $this->assertStringContainsString('Refusing to publish assets', $exception->getMessage());
+            $this->assertStringContainsString("value '{$assetsPath}'", $exception->getMessage());
+            $this->assertStringContainsString($reason, $exception->getMessage());
+            $this->assertStringContainsString('vendor/<package-name>', $exception->getMessage());
+        }
+    }
+
+    /** @return array<string, array{string, string}> */
+    public static function unsafeAssetsPaths(): array
+    {
+        return [
+            'empty' => ['', 'is empty'],
+            'unix absolute' => ['/etc/passwd', 'absolute path'],
+            'windows absolute' => ['C:\\Windows', 'absolute path'],
+            'traversal at start' => ['../vendor/design-laravel-kit', 'contains ".."'],
+            'traversal in path' => ['vendor/../etc', 'contains ".."'],
+            'unapproved prefix' => ['other/design-laravel-kit', 'must start with "vendor/", "assets/" or "build/"'],
+            'vendor root' => ['vendor/', 'must include a package subdirectory'],
+        ];
+    }
+
+    public function test_assert_safe_assets_path_treats_null_as_empty(): void
+    {
+        try {
+            ConfigValidator::assertSafeAssetsPath(null);
+            $this->fail('Expected a null assets_path to be rejected.');
+        } catch (RuntimeException $exception) {
+            $this->assertStringContainsString('assets_path is empty', $exception->getMessage());
+        }
     }
 
     private function assertInvalidArgument(callable $operation, string $field): void

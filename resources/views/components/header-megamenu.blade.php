@@ -1,7 +1,9 @@
 <li data-dlk-megamenu="true" {{ $attributes->except('id')->class(['nav-item', 'dropdown', 'megamenu']) }}>
     <a
         class="nav-link dropdown-toggle{{ $active ? ' active' : '' }}"
-        href="{{ $url ?: '#' }}"
+        @if ($toggleUrl() !== null)
+            href="{{ $toggleUrl() }}"
+        @endif
         role="button"
         data-bs-toggle="dropdown"
         aria-expanded="false"

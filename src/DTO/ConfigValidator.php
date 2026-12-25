@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
+use RuntimeException;
 
 final class ConfigValidator
 {
@@ -81,20 +82,12 @@ final class ConfigValidator
 
     public static function assertUrl(?string $url, string $field): void
     {
-        if ($url === null || self::isValidUrl($url)) {
-            return;
-        }
-
-        if (self::strictUrls()) {
-            self::throwInvalidUrl($url, $field);
-        }
-
-        Log::warning("Invalid URL in component field '{$field}': '" . self::displayUrl($url) . "' is not a valid link and is rendered as-is.");
+        self::resolveUrl($url, $field);
     }
 
     /**
      * True when URLs must throw on invalid values; false for the lenient
-     * mode that logs a warning and renders '#' instead. Defaults to strict
+     * mode that logs a warning and omits the URL instead. Defaults to strict
      * when no application config is available.
      */
     public static function strictUrls(): bool
@@ -145,10 +138,10 @@ final class ConfigValidator
 
     /**
      * Resolves a URL for rendering: valid URLs pass through, invalid ones
-     * throw in strict mode or are replaced with '#' (with a logged warning)
-     * in lenient mode.
+     * throw in strict mode or return null (with a logged warning) in lenient
+     * mode so Blade can omit the href attribute.
      */
-    private static function resolveUrl(?string $url, string $field): ?string
+    public static function resolveUrl(?string $url, string $field): ?string
     {
         if ($url === null || self::isValidUrl($url)) {
             return $url;
@@ -158,12 +151,12 @@ final class ConfigValidator
             self::throwInvalidUrl($url, $field);
         }
 
-        Log::warning("Invalid URL in component field '{$field}': '" . self::displayUrl($url) . "' is not a valid link and is replaced with '#'.");
+        Log::warning("Invalid URL in component field '{$field}': '" . self::displayUrl($url) . "' is not a valid link and is omitted.");
 
-        return '#';
+        return null;
     }
 
-    public static function logoUrl(string $value, string $field): string
+    public static function logoUrl(string $value, string $field): ?string
     {
         if ($value === '') {
             throw new InvalidArgumentException("Field '{$field}' must be a valid HTTP(S) URL, root-relative path, or data:image/* URI.");
@@ -173,7 +166,7 @@ final class ConfigValidator
             return $value;
         }
 
-        return self::resolveUrl($value, $field) ?? $value;
+        return self::resolveUrl($value, $field);
     }
 
     /** @param array<string, mixed> $data */
@@ -183,7 +176,19 @@ final class ConfigValidator
     }
 
     /** @param array<string, mixed> $data */
-    public static function requiredUrl(array $data, string $field): string
+    public static function requiredUrl(array $data, string $field): ?string
+    {
+        return self::resolveUrl(self::requiredUrlValue($data, $field), $field);
+    }
+
+    /**
+     * Returns the raw value of a required URL field before URL resolution:
+     * null and missing values are rejected, while an empty or invalid string
+     * is left to the strict/lenient URL policy.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public static function requiredUrlValue(array $data, string $field): string
     {
         $url = self::optionalString($data, $field);
 
@@ -191,7 +196,7 @@ final class ConfigValidator
             return self::requiredString($data, $field);
         }
 
-        return self::resolveUrl($url, $field) ?? $url;
+        return $url;
     }
 
     public static function cspNonce(?string $explicit, ?string $configured): ?string
@@ -207,6 +212,54 @@ final class ConfigValidator
         }
 
         return $nonce;
+    }
+
+    /**
+     * Validates the configured assets_path before it is used to publish or
+     * reference package assets: it must be a relative path under "vendor/",
+     * "assets/" or "build/" with a package subdirectory.
+     */
+    public static function assertSafeAssetsPath(?string $assetsPath): void
+    {
+        if ($assetsPath === null || $assetsPath === '') {
+            self::refuseUnsafeAssetsPath((string) $assetsPath, 'is empty');
+        }
+
+        if (
+            str_starts_with($assetsPath, '/')
+            || str_starts_with($assetsPath, '\\')
+            || preg_match('/^[A-Za-z]:/', $assetsPath) === 1
+        ) {
+            self::refuseUnsafeAssetsPath($assetsPath, 'must not be an absolute path');
+        }
+
+        if (str_contains($assetsPath, '..')) {
+            self::refuseUnsafeAssetsPath($assetsPath, 'contains ".." (path traversal)');
+        }
+
+        $pathSegments = array_values(array_filter(
+            explode('/', trim($assetsPath, '/')),
+            static fn (string $pathSegment): bool => $pathSegment !== '' && $pathSegment !== '.',
+        ));
+
+        if ($pathSegments === []) {
+            self::refuseUnsafeAssetsPath($assetsPath, 'is empty after normalization');
+        }
+
+        if (! in_array($pathSegments[0], ['vendor', 'assets', 'build'], true)) {
+            self::refuseUnsafeAssetsPath($assetsPath, 'must start with "vendor/", "assets/" or "build/"');
+        }
+
+        if (! isset($pathSegments[1])) {
+            self::refuseUnsafeAssetsPath($assetsPath, 'must include a package subdirectory after the prefix');
+        }
+    }
+
+    private static function refuseUnsafeAssetsPath(string $assetsPath, string $reason): never
+    {
+        throw new RuntimeException(
+            "Refusing to publish assets: assets_path {$reason}; value '{$assetsPath}'. Allowed example: 'vendor/<package-name>'."
+        );
     }
 
     private static function throwInvalidUrl(string $url, string $field): never

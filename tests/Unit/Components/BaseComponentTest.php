@@ -89,6 +89,17 @@ class BaseComponentTest extends TestCase
         $this->assertNotSame($first->id(), $second->id());
     }
 
+    public function test_ids_are_unique_when_previous_instance_is_destroyed(): void
+    {
+        $first = $this->makeComponent(['name' => 'email']);
+        $firstId = $first->id();
+        unset($first);
+
+        $secondId = $this->makeComponent(['name' => 'email'])->id();
+
+        $this->assertNotSame($firstId, $secondId);
+    }
+
     public function test_id_falls_back_to_class_name_and_unique_suffix(): void
     {
         $this->assertMatchesRegularExpression('/^dlk-dummy-component-\d+$/', $this->makeComponent()->id());

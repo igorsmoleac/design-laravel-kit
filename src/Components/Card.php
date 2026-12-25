@@ -7,6 +7,8 @@ use Illuminate\Contracts\View\View;
 
 class Card extends BaseComponent
 {
+    private bool $hrefProvided;
+
     public function __construct(
         public ?string $title = null,
         public ?string $subtitle = null,
@@ -17,6 +19,7 @@ class Card extends BaseComponent
         public bool $teaser = false,
         public int $headingLevel = 3,
     ) {
+        $this->hrefProvided = $this->href !== null;
         $this->href = ConfigValidator::optionalUrl(['href' => $this->href], 'href');
 
         if ($this->image !== null) {
@@ -37,7 +40,7 @@ class Card extends BaseComponent
 
     public function render(): View
     {
-        if ($this->href !== null && $this->title === null) {
+        if ($this->hrefProvided && $this->title === null) {
             throw new \InvalidArgumentException(
                 'Card: `href` requires `title` — the link is rendered as a stretched-link inside the heading. '
                 . 'Either pass a `title`, or omit `href`.'
@@ -45,6 +48,11 @@ class Card extends BaseComponent
         }
 
         return $this->componentView('design-laravel-kit::components.card');
+    }
+
+    public function hasLink(): bool
+    {
+        return $this->hrefProvided;
     }
 
     public function wrapperClass(): string

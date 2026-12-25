@@ -10,6 +10,8 @@ class SpidButton extends BaseComponent
 {
     public string $label;
 
+    private bool $hrefProvided;
+
     /**
      * @param  list<array<string, mixed>>  $providers
      */
@@ -20,6 +22,7 @@ class SpidButton extends BaseComponent
         public bool $dropdown = false,
         public array $providers = [],
     ) {
+        $this->hrefProvided = $this->href !== null;
         $this->href = ConfigValidator::optionalUrl(['href' => $this->href], 'href');
         $this->label = $label ?? __('design-laravel-kit::Entra con SPID');
     }
@@ -35,9 +38,13 @@ class SpidButton extends BaseComponent
             ->implode(' ');
     }
 
-    public function loginUrl(): string
+    public function loginUrl(): ?string
     {
-        return $this->href ?? '/spid/login';
+        if ($this->href !== null) {
+            return $this->href;
+        }
+
+        return $this->hrefProvided ? null : '/spid/login';
     }
 
     public function hasDropdown(): bool
@@ -76,7 +83,7 @@ class SpidButton extends BaseComponent
             }
 
             ConfigValidator::requiredString($provider, 'name');
-            ConfigValidator::requiredUrl($provider, 'url');
+            $providers[$index]['url'] = ConfigValidator::requiredUrl($provider, 'url');
         }
 
         return $providers;

@@ -102,7 +102,7 @@ BLADE);
     {
         $html = (string) $this->blade('<x-italia::layout body-class="it-page-custom" description="Descrizione" />');
 
-        $this->assertStringContainsString('<body class="bg-white it-page-custom">', $html);
+        $this->assertStringContainsString('<body class="it-page-custom">', $html);
         $this->assertStringContainsString('<meta name="description" content="Descrizione">', $html);
         $this->assertStringContainsString('design-laravel-kit.css', $html);
         $this->assertStringContainsString('design-laravel-kit.js', $html);
@@ -259,11 +259,28 @@ BLADE);
         $this->assertStringNotContainsString('aria-label="breadcrumb"', $withoutBreadcrumbs);
     }
 
-    public function test_layout_body_always_has_base_class_and_accepts_custom_class(): void
+    public function test_body_class_overrides_default_bg_white(): void
     {
-        $html = (string) $this->blade('<x-italia::layout body-class="it-page-custom" />');
+        $html = (string) $this->blade('<x-italia::layout body-class="bg-light custom-page" />');
 
-        $this->assertStringContainsString('<body class="bg-white it-page-custom">', $html);
+        $this->assertStringContainsString('<body class="bg-light custom-page">', $html);
+        $this->assertStringNotContainsString('bg-white', $html);
+    }
+
+    public function test_body_uses_default_bg_white_when_body_class_is_omitted(): void
+    {
+        $html = (string) $this->blade('<x-italia::layout />');
+
+        $this->assertStringContainsString('<body class="bg-white">', $html);
+    }
+
+    public function test_empty_or_whitespace_body_class_falls_back_to_bg_white(): void
+    {
+        $empty = (string) $this->blade('<x-italia::layout body-class="" />');
+        $whitespace = (string) $this->blade('<x-italia::layout body-class="   " />');
+
+        $this->assertStringContainsString('<body class="bg-white">', $empty);
+        $this->assertStringContainsString('<body class="bg-white">', $whitespace);
     }
 
     public function test_footer_slot_overrides_default_footer_title(): void
