@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - URL/href: con `strict_urls` disabilitato gli URL non validi non sono più sostituiti con `#`; vengono risolti a `null`, segnalati con un warning e resi senza attributo `href` (senza errore 500 e senza URL pericolosi nell'HTML), inclusi provider SPID, header/footer composti e URL annidati del footer.
 
+### Docs
+
+- README: documentata la restrizione same-origin dello sprite SVG esterno quando `ASSET_URL` punta a un CDN, con le possibili mitigazioni (stesso origin o SVG incorporati manualmente).
+
 ## [1.0.0] - 2026-10-22
 
 ### Added

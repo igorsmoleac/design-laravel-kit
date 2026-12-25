@@ -90,6 +90,8 @@ The asset version is resolved automatically via `Composer\InstalledVersions`.
 `assets_path` must include a package subdirectory under `vendor/`, `assets/`, or `build/`, for example `vendor/design-laravel-kit`; do not use the prefix alone.
 This prevents `--force` from deleting assets belonging to other packages.
 
+If `ASSET_URL` points to a domain or CDN different from the application, `asset()` generates a cross-origin URL for `svg/sprites.svg`. Browsers apply a same-origin restriction to external SVG references (`<use href="...">`), so icons may not render even when the file is publicly reachable. To avoid this, serve `svg/sprites.svg` from the same origin as the application — for example by excluding this path from the CDN or proxying it — or manually embed critical SVGs in the markup.
+
 If the application uses a restrictive Content Security Policy (`style-src`/`script-src` with nonce), pass the nonce as an argument to the directives: `@designLaravelKitStyles($nonce)` and `@designLaravelKitScripts($nonce)`, or set it at the application level with `Vite::useCspNonce($nonce)`: the directives use it automatically. The argument takes precedence over the Vite nonce; a nonce with invalid characters (quotes, spaces) throws an exception.
 
 ### Translations
